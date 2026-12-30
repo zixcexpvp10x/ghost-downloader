@@ -2,7 +2,10 @@ package com.example.ui.screens
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.os.Build
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -55,6 +58,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -119,6 +123,17 @@ fun BrowserScreen(
         if (wv != null && wv.url != targetUrl && FileActionsHelper.isSafeHttpUrl(targetUrl)) {
             viewModel.clearSniffedMedia()
             wv.loadUrl(targetUrl)
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            webViewRef?.apply {
+                stopLoading()
+                webChromeClient = null
+                destroy()
+            }
+            webViewRef = null
         }
     }
 
@@ -303,6 +318,22 @@ fun BrowserScreen(
                                     viewModel.recordSniffedMedia(reqUrl, request.requestHeaders["Accept"])
                                 }
                                 return super.shouldInterceptRequest(view, request)
+                            }
+                            override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                                super.onReceivedError(view, request, error)
+                                if (request?.isForMainFrame == true) {
+                                    progress = 100
+                                    val msg = error?.description?.toString()?.takeIf { it.isNotBlank() } ?: "Page failed to load"
+                                    viewModel.emitMessage(msg)
+                                }
+                            }
+                            override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                    viewModel.emitMessage("Browser renderer restarted after an internal WebView error.")
+                                }
+                                view?.destroy()
+                                webViewRef = null
+                                return true
                             }
                         }
                         loadUrl(targetUrl)

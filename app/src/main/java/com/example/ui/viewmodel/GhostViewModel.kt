@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -188,9 +189,9 @@ class GhostViewModel(application: Application) : AndroidViewModel(application) {
         val resolvedMime = mimeHint ?: FileActionsHelper.guessMimeType("media.$resolvedExt")
         val category = FileActionsHelper.guessCategory(resolvedMime, resolvedExt)
         val label = path.substringAfterLast('/').ifBlank { "media.$resolvedExt" }
-        val current = _sniffedMedia.value
-        if (current.none { it.url == url }) {
-            _sniffedMedia.value = (listOf(SniffedMediaItem(url, label, resolvedExt, resolvedMime, category)) + current).take(12)
+        val newItem = SniffedMediaItem(url, label, resolvedExt, resolvedMime, category)
+        _sniffedMedia.update { current ->
+            (listOf(newItem) + current.filterNot { it.url == url }).take(12)
         }
     }
 
