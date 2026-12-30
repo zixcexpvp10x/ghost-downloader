@@ -170,7 +170,7 @@ data class UserSettings(
     val defaultThreeGpProfile: ThreeGpProfile = ThreeGpProfile.QCIF_144P,
     val maxConcurrentDownloads: Int = 3,
     val wifiOnly: Boolean = false,
-    val autoAnalyzeClipboard: Boolean = true,
+    val autoAnalyzeClipboard: Boolean = false,
     val notificationsEnabled: Boolean = true
 )
 
@@ -196,29 +196,29 @@ object OpenMediaCatalog {
         SupportedPlatformInfo("SoundCloud", "Browse • Authorized only", "https://soundcloud.com", false)
     )
 
-    // Real, open-licensed / publicly hosted Creative Commons sample media for immediate real downloads.
+    // Real, verified live HTTP 200 open-licensed / CC0 sample media supporting HTTP Range resume.
     val presets = listOf(
         OpenMediaPreset(
-            id = "cc_for_bigger_blazes",
-            title = "For Bigger Blazes",
-            creator = "Google Open Sample",
-            license = "Open Sample MP4",
-            url = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+            id = "cc_mdn_flower",
+            title = "Blooming Flower (CC0)",
+            creator = "MDN Open Media",
+            license = "CC0 Public Domain",
+            url = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
             category = MediaCategory.VIDEO,
             formatLabel = "MP4",
-            qualityLabel = "720p HD",
-            approxSizeLabel = "~2.5 MB"
+            qualityLabel = "Native MP4",
+            approxSizeLabel = "1.1 MB"
         ),
         OpenMediaPreset(
-            id = "cc_for_bigger_escapes",
-            title = "For Bigger Escapes",
-            creator = "Google Open Sample",
-            license = "Open Sample MP4",
-            url = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+            id = "cc_w3c_sintel",
+            title = "Sintel Trailer (CC-BY)",
+            creator = "Blender Foundation / W3C",
+            license = "CC-BY 3.0 Open",
+            url = "https://media.w3.org/2010/05/sintel/trailer.mp4",
             category = MediaCategory.VIDEO,
             formatLabel = "MP4",
-            qualityLabel = "720p HD",
-            approxSizeLabel = "~2.3 MB"
+            qualityLabel = "Native MP4",
+            approxSizeLabel = "4.2 MB"
         ),
         OpenMediaPreset(
             id = "cc_soundhelix_1",
@@ -228,8 +228,8 @@ object OpenMediaCatalog {
             url = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
             category = MediaCategory.AUDIO,
             formatLabel = "MP3",
-            qualityLabel = "128–192 kbps",
-            approxSizeLabel = "~8.5 MB"
+            qualityLabel = "Native MP3",
+            approxSizeLabel = "8.5 MB"
         ),
         OpenMediaPreset(
             id = "cc_soundhelix_2",
@@ -239,8 +239,8 @@ object OpenMediaCatalog {
             url = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
             category = MediaCategory.AUDIO,
             formatLabel = "MP3",
-            qualityLabel = "128–192 kbps",
-            approxSizeLabel = "~10 MB"
+            qualityLabel = "Native MP3",
+            approxSizeLabel = "9.7 MB"
         )
     )
 }

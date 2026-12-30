@@ -221,7 +221,7 @@ fun SettingsScreen(viewModel: GhostViewModel) {
                     SettingSwitchRow(
                         icon = Icons.Rounded.CleaningServices,
                         title = "Auto-Analyze Pasted Links",
-                        subtitle = "Immediately probe headers after tapping Paste",
+                        subtitle = "Off by default. Analyzes inside the app (never opens Browser).",
                         checked = settings.autoAnalyzeClipboard,
                         onCheckedChange = viewModel::updateAutoAnalyzeClipboard,
                         testTag = "settings_auto_analyze"

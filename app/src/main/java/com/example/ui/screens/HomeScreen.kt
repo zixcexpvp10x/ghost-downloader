@@ -175,7 +175,7 @@ fun HomeScreen(
                 UrlAnalyzerCard(
                     urlInput = urlInput,
                     onUrlChange = viewModel::setUrlInput,
-                    onPasteClick = viewModel::pasteAndAnalyzeFromClipboard,
+                    onPasteClick = viewModel::pasteFromClipboard,
                     onAnalyzeClick = { viewModel.analyzeUrl() },
                     onClearClick = viewModel::clearAnalysis,
                     isAnalyzing = analysisState is AnalysisUiState.Analyzing
@@ -204,8 +204,9 @@ fun HomeScreen(
                                     qualityLabel = when {
                                         auto3gp != null -> auto3gp.shortLabel
                                         autoM4a -> "M4A Audio"
-                                        stream.category == MediaCategory.AUDIO -> "${stream.formatExt.uppercase()} Audio"
-                                        else -> "${selectedQuality.shortLabel} • ${stream.formatExt.uppercase()}"
+                                        stream.category == MediaCategory.AUDIO -> "${stream.formatExt.uppercase()} • ${stream.resolutionLabel}"
+                                        stream.isHlsManifest -> stream.resolutionLabel
+                                        else -> "${stream.resolutionLabel} • ${stream.formatExt.uppercase()}"
                                     },
                                     autoConvert3gp = auto3gp,
                                     autoExtractM4a = autoM4a
@@ -408,7 +409,7 @@ fun HomeScreen(
             item {
                 SectionHeaderRow(
                     title = stringResource(R.string.home_authorized_sources),
-                    subtitle = "Tap any portal to launch in Smart Browser"
+                    subtitle = "Tap any platform to check access inside the app"
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
@@ -426,9 +427,9 @@ fun HomeScreen(
                                 .clip(RoundedCornerShape(16.dp))
                                 .clickable {
                                     if (info.url.isNotBlank()) {
-                                        onOpenBrowser(info.url)
+                                        viewModel.analyzeUrl(info.url)
                                     } else {
-                                        viewModel.pasteAndAnalyzeFromClipboard()
+                                        viewModel.pasteFromClipboard()
                                     }
                                 },
                             color = GhostSurfaceHigh,
@@ -815,9 +816,17 @@ private fun AnalysisResultCard(
         if (result.contentLengthBytes > 0L) {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Detected Size: ${FileActionsHelper.formatBytes(result.contentLengthBytes)} • ${result.contentType.ifBlank { "media" }}",
+                text = "File Size: ${FileActionsHelper.formatBytes(result.contentLengthBytes)} • ${result.contentType.ifBlank { "media" }}" +
+                    if (result.supportsResume) " • Resumable" else "",
                 style = MaterialTheme.typography.labelSmall,
                 color = CyberCyan
+            )
+        } else if (result.contentType.isNotBlank() && result.streams.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Format: ${result.contentType} • Size not reported by server",
+                style = MaterialTheme.typography.labelSmall,
+                color = GhostTextMuted
             )
         }
 
@@ -847,8 +856,20 @@ private fun AnalysisResultCard(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "${stream.formatExt.uppercase()} • ${stream.resolutionLabel}" +
-                                        if (stream.sizeBytes > 0L) " • ${FileActionsHelper.formatBytes(stream.sizeBytes)}" else "",
+                                    text = buildString {
+                                        append(stream.formatExt.uppercase())
+                                        append(" • ")
+                                        append(stream.resolutionLabel)
+                                        if (stream.bitrateBps > 0L && !stream.label.contains("kbps")) {
+                                            append(" • ${stream.bitrateBps / 1000} kbps")
+                                        }
+                                        if (stream.sizeBytes > 0L) {
+                                            append(" • ${FileActionsHelper.formatBytes(stream.sizeBytes)}")
+                                        }
+                                        if (stream.supportsResume) {
+                                            append(" • Resume")
+                                        }
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = GhostTextMuted
                                 )
@@ -927,7 +948,7 @@ private fun AnalysisResultCard(
             ) {
                 Icon(Icons.Rounded.Language, contentDescription = null, tint = NeonLavender, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Browser", color = GhostTextPrimary)
+                Text("Open in Browser", color = GhostTextPrimary, maxLines = 1)
             }
             OutlinedButton(
                 onClick = onBookmark,

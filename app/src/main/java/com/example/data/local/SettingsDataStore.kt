@@ -36,7 +36,7 @@ class SettingsDataStore(private val context: Context) {
             defaultThreeGpProfile = ThreeGpProfile.fromName(prefs[Keys.DEFAULT_3GP_PROFILE] ?: ThreeGpProfile.QCIF_144P.name),
             maxConcurrentDownloads = (prefs[Keys.MAX_CONCURRENT] ?: 3).coerceIn(1, 5),
             wifiOnly = prefs[Keys.WIFI_ONLY] ?: false,
-            autoAnalyzeClipboard = prefs[Keys.AUTO_ANALYZE_CLIPBOARD] ?: true,
+            autoAnalyzeClipboard = prefs[Keys.AUTO_ANALYZE_CLIPBOARD] ?: false,
             notificationsEnabled = prefs[Keys.NOTIFICATIONS_ENABLED] ?: true
         )
     }

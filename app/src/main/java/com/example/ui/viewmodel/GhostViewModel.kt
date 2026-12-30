@@ -209,18 +209,23 @@ class GhostViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun pasteAndAnalyzeFromClipboard() {
+    fun pasteFromClipboard() {
         val clip = FileActionsHelper.readClipboardText(getApplication())
         if (clip.isNullOrBlank()) {
             emitMessage("Clipboard is empty.")
             return
         }
-        _urlInput.value = clip
-        if (settings.value.autoAnalyzeClipboard && (clip.startsWith("http://", true) || clip.startsWith("https://", true))) {
-            analyzeUrl(clip)
+        val extracted = analyzer.extractFirstUrl(clip)
+        _urlInput.value = extracted
+        if (settings.value.autoAnalyzeClipboard && FileActionsHelper.isSafeHttpUrl(extracted)) {
+            analyzeUrl(extracted)
         } else {
-            emitMessage("Pasted from clipboard.")
+            emitMessage("URL pasted. Tap Analyze to inspect inside the app.")
         }
+    }
+
+    fun pasteAndAnalyzeFromClipboard() {
+        pasteFromClipboard()
     }
 
     fun enqueueStream(

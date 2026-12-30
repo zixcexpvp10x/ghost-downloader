@@ -35,16 +35,25 @@ class LinkAnalyzerService {
             ""
         }
 
-        if (isDirectMediaExtension(path)) return PlatformType.DIRECT_MEDIA
-
-        return when {
-            host.contains("youtube.com") || host.contains("youtu.be") -> PlatformType.YOUTUBE
-            host.contains("facebook.com") || host.contains("fb.watch") || host.contains("fb.com") -> PlatformType.FACEBOOK
-            host.contains("instagram.com") -> PlatformType.INSTAGRAM
-            host.contains("tiktok.com") -> PlatformType.TIKTOK
+        // Always enforce restricted/DRM platform checks BEFORE file-extension checks.
+        val restrictedPlatform = when {
+            host == "youtu.be" || host.endsWith(".youtu.be") ||
+                host.contains("youtube.com") || host.contains("youtube-nocookie.com") ||
+                host.contains("googlevideo.com") -> PlatformType.YOUTUBE
+            host.contains("facebook.com") || host.contains("fb.watch") ||
+                host == "fb.com" || host.endsWith(".fb.com") || host.contains("fbcdn.net") -> PlatformType.FACEBOOK
+            host.contains("instagram.com") || host.contains("cdninstagram.com") -> PlatformType.INSTAGRAM
+            host.contains("tiktok.com") || host.contains("tiktokcdn") -> PlatformType.TIKTOK
             host.contains("vimeo.com") -> PlatformType.VIMEO
             host.contains("twitter.com") || host == "x.com" || host.endsWith(".x.com") -> PlatformType.X_TWITTER
             host.contains("soundcloud.com") -> PlatformType.SOUNDCLOUD
+            else -> null
+        }
+        if (restrictedPlatform != null) return restrictedPlatform
+
+        if (isDirectMediaExtension(path)) return PlatformType.DIRECT_MEDIA
+
+        return when {
             host.contains("wikimedia.org") || host.contains("wikipedia.org") -> PlatformType.WIKIMEDIA
             host.contains("archive.org") -> PlatformType.INTERNET_ARCHIVE
             else -> PlatformType.OPEN_WEB
@@ -56,12 +65,19 @@ class LinkAnalyzerService {
         return ext in setOf("mp4", "webm", "mkv", "mov", "3gp", "mp3", "m4a", "aac", "ogg", "wav", "flac", "m3u8", "mpd")
     }
 
-    suspend fun analyze(rawInput: String): LinkAnalysisResult = withContext(Dispatchers.IO) {
-        val normalized = if (rawInput.trim().startsWith("http://", true) || rawInput.trim().startsWith("https://", true)) {
-            rawInput.trim()
+    fun extractFirstUrl(rawInput: String): String {
+        val trimmed = rawInput.trim()
+        val match = Regex("https?://\\S+", RegexOption.IGNORE_CASE).find(trimmed)
+        if (match != null) return match.value.trimEnd('.', ',', ')', ']', ';')
+        return if (trimmed.isNotEmpty() && !trimmed.contains(' ') && trimmed.contains('.')) {
+            "https://$trimmed"
         } else {
-            "https://${rawInput.trim()}"
+            trimmed
         }
+    }
+
+    suspend fun analyze(rawInput: String): LinkAnalysisResult = withContext(Dispatchers.IO) {
+        val normalized = extractFirstUrl(rawInput)
 
         if (!FileActionsHelper.isSafeHttpUrl(normalized)) {
             return@withContext LinkAnalysisResult(
@@ -85,14 +101,14 @@ class LinkAnalyzerService {
 
         val platform = detectPlatform(normalized)
 
-        // Respect DRM / Platform Terms strictly on closed portals unless it is a direct authorized media file URL.
+        // Respect DRM / Platform Terms strictly on closed portals (never redirect or fake-download).
         if (platform.isRestrictedPortal) {
             return@withContext LinkAnalysisResult(
                 sourceUrl = normalized,
-                title = "${platform.displayName} Link Detected",
+                title = "${platform.displayName} — Direct Download Restricted",
                 platform = platform,
                 status = AuthorizationStatus.RESTRICTED_PLATFORM,
-                message = "${platform.displayName} restricts automated third-party downloading under its Terms of Service and/or DRM protection. Ghost Downloader will not bypass DRM. You can open it in the Smart Browser, bookmark it, or paste a direct authorized media file URL."
+                message = "Direct downloading from ${platform.displayName} is restricted due to platform Terms of Service and/or DRM protection. Ghost Downloader does not bypass DRM or use fake download links. Paste an authorized direct media URL (MP4/MP3/M4A/WebM/3GP), or use the optional Open in Browser button to view the page manually."
             )
         }
 
@@ -293,7 +309,8 @@ class LinkAnalyzerService {
                     )
                 }
                 val body = resp.body?.string()?.take(200_000) ?: ""
-                if (body.contains("#EXT-X-KEY:METHOD=AES", true) || body.contains("SAMPLE-AES", true) || body.contains("WIDEVINE", true)) {
+                val hasEncryptionKey = Regex("#EXT-X-KEY:.*METHOD=(?!NONE)[A-Z0-9-]+", RegexOption.IGNORE_CASE).containsMatchIn(body)
+                if (hasEncryptionKey || body.contains("SAMPLE-AES", true) || body.contains("WIDEVINE", true)) {
                     return LinkAnalysisResult(
                         sourceUrl = url,
                         title = extractReadableName(url),
@@ -310,6 +327,18 @@ class LinkAnalyzerService {
                     if (line.startsWith("#EXT-X-STREAM-INF:")) {
                         val res = Regex("RESOLUTION=(\\d+x\\d+)").find(line)?.groupValues?.get(1) ?: "Adaptive"
                         val bw = Regex("BANDWIDTH=(\\d+)").find(line)?.groupValues?.get(1)?.toLongOrNull() ?: -1L
+                        val height = res.substringAfter('x', "").toIntOrNull()
+                        val qualityTag = when {
+                            height == null -> res
+                            height >= 2160 -> "$res (4K)"
+                            height >= 1440 -> "$res (2K)"
+                            height >= 1080 -> "$res (1080p)"
+                            height >= 720 -> "$res (720p)"
+                            height >= 480 -> "$res (480p)"
+                            height >= 360 -> "$res (360p)"
+                            else -> "$res (${height}p)"
+                        }
+                        val bwLabel = if (bw > 0L) " • ${bw / 1000} kbps" else ""
                         val nextUrlLine = lines.drop(i + 1).firstOrNull { it.isNotBlank() && !it.startsWith("#") }?.trim()
                         if (nextUrlLine != null) {
                             val resolved = try {
@@ -320,11 +349,11 @@ class LinkAnalyzerService {
                             variants.add(
                                 AnalyzedStream(
                                     url = resolved,
-                                    label = "HLS $res",
+                                    label = "HLS $qualityTag$bwLabel",
                                     formatExt = "m3u8",
                                     mimeType = "application/vnd.apple.mpegurl",
                                     category = MediaCategory.VIDEO,
-                                    resolutionLabel = res,
+                                    resolutionLabel = qualityTag,
                                     bitrateBps = bw,
                                     isHlsManifest = true
                                 )
@@ -395,20 +424,24 @@ class LinkAnalyzerService {
                 }
 
                 val streams = foundUrls
-                    .filter { it.startsWith("https://", true) }
+                    .filter { it.startsWith("https://", true) && !detectPlatform(it).isRestrictedPortal }
                     .take(12)
-                    .map { mediaUrl ->
+                    .mapIndexed { idx, mediaUrl ->
                         val ext = mediaUrl.substringBefore('?').substringAfterLast('.', "mp4").lowercase(Locale.ROOT)
-                        val mime = FileActionsHelper.guessMimeType("file.$ext")
+                        val probe = if (idx < 6) probeHeaders(mediaUrl) else null
+                        val finalMediaUrl = probe?.finalUrl ?: mediaUrl
+                        val mime = probe?.contentType?.substringBefore(';')?.trim()?.takeIf { it.startsWith("video/") || it.startsWith("audio/") }
+                            ?: FileActionsHelper.guessMimeType("file.$ext")
                         val category = FileActionsHelper.guessCategory(mime, ext)
                         AnalyzedStream(
-                            url = mediaUrl,
-                            label = extractReadableName(mediaUrl),
+                            url = finalMediaUrl,
+                            label = (probe?.fileName ?: extractReadableName(finalMediaUrl)),
                             formatExt = ext,
                             mimeType = mime,
                             category = category,
-                            resolutionLabel = if (category == MediaCategory.AUDIO) "Audio Track" else "Web Source",
-                            supportsResume = false
+                            resolutionLabel = if (category == MediaCategory.AUDIO) "Source Audio" else "Direct Web Source",
+                            sizeBytes = probe?.contentLength ?: -1L,
+                            supportsResume = probe?.supportsResume ?: false
                         )
                     }
 
