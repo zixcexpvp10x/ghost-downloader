@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ghost_void">#06040C</color>
+    <color name="ghost_surface">#0F0A1D</color>
+    <color name="ghost_purple">#A855F7</color>
+    <color name="ghost_lavender">#D8B4FE</color>
+    <color name="ghost_cyan">#22D3EE</color>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+</resources>

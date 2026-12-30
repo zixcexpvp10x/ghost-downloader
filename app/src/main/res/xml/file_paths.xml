@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-files-path name="ghost_downloads" path="Download/" />
+    <external-files-path name="ghost_downloads_alt" path="Downloads/" />
+    <files-path name="internal_media" path="media/" />
+    <cache-path name="temp_cache" path="/" />
+</paths>

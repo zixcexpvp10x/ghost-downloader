@@ -1,0 +1,68 @@
+<resources>
+    <string name="app_name">Ghost Downloader</string>
+    <string name="app_tagline">Authorized Media • 240p to 4K • 3GP Studio</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_browser">Browser</string>
+    <string name="nav_downloads">Downloads</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="home_paste_hint">Paste direct video, audio, or web URL…</string>
+    <string name="home_analyze_action">Analyze</string>
+    <string name="home_paste_action">Paste</string>
+    <string name="home_clear_action">Clear</string>
+    <string name="home_authorized_sources">Supported Platforms &amp; Access Rules</string>
+    <string name="home_compliance_note">Ghost Downloader only downloads authorized, direct, or Creative Commons media streams. DRM protection and platform Terms of Service are strictly respected.</string>
+    <string name="home_quick_media">Quick Open-License Media</string>
+    <string name="home_video_hub">Video Formats</string>
+    <string name="home_audio_hub">Audio Formats</string>
+    <string name="home_3gp_hub">3GP Button Phone</string>
+
+    <string name="browser_url_hint">Search or enter authorized URL…</string>
+    <string name="browser_detected_media">Detected Media</string>
+    <string name="browser_bookmark_added">Saved to bookmarks</string>
+    <string name="browser_bookmark_removed">Removed from bookmarks</string>
+
+    <string name="downloads_tab_active">Active</string>
+    <string name="downloads_tab_history">History</string>
+    <string name="downloads_pause_all">Pause All</string>
+    <string name="downloads_resume_all">Resume All</string>
+    <string name="downloads_clear_failed">Clear Failed</string>
+    <string name="downloads_empty_active">Queue is clear. Paste a direct media link or pick from Open Media to start a real download.</string>
+    <string name="downloads_empty_history">No completed downloads yet. Finished files will appear here with Open, Share, and 3GP conversion tools.</string>
+
+    <string name="library_tab_playlists">Playlists</string>
+    <string name="library_tab_bookmarks">Bookmarks</string>
+    <string name="library_tab_converter">3GP Studio</string>
+    <string name="playlist_create">New Playlist</string>
+    <string name="playlist_download_all">Batch Download</string>
+    <string name="bookmark_add">Add Bookmark</string>
+
+    <string name="converter_pick_video">Pick Local Video</string>
+    <string name="converter_convert_3gp">Convert to 3GP</string>
+    <string name="converter_extract_m4a">Extract Audio (M4A)</string>
+    <string name="converter_note_honest">Uses on-device Android MediaExtractor, MediaCodec, and MediaMuxer. No cloud upload, no fake progress.</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_defaults">Media Defaults</string>
+    <string name="settings_engine">Download Engine</string>
+    <string name="settings_storage">Storage &amp; Cleanup</string>
+    <string name="settings_compliance">Terms, DRM &amp; Copyright</string>
+    <string name="notif_channel_name">Ghost Downloads</string>
+    <string name="notif_channel_desc">Notifications for completed and failed downloads</string>
+
+    <string name="cd_ghost_logo">Ghost Downloader logo</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_forward">Navigate forward</string>
+    <string name="cd_reload">Reload page</string>
+    <string name="cd_bookmark">Toggle bookmark</string>
+    <string name="cd_analyze_link">Analyze current link</string>
+    <string name="cd_pause">Pause download</string>
+    <string name="cd_resume">Resume download</string>
+    <string name="cd_cancel">Cancel download</string>
+    <string name="cd_delete">Delete item</string>
+    <string name="cd_share">Share file</string>
+    <string name="cd_open">Open file</string>
+    <string name="cd_play">Play media</string>
+</resources>

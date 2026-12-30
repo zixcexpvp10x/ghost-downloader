@@ -1,0 +1,6 @@
+{
+  "name": "Ghost Downloader",
+  "description": "Sleek black and purple neon media downloader with smart browser, playlist manager, queue controls, audio extraction, and 3GP button-phone converter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
